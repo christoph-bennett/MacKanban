@@ -13,3 +13,4 @@
 **Notes from implementing:**
 - Christoph remembered a Card's hover text for MacKanban, not "x of y used", so the Esc-with-pointer-on-a-Card path is the more likely cause; the refresh change is a cheap second guard. Neither is confirmed: the symptom can't be triggered by hand.
 - 2026-11-14: installed with scripts/install.sh. To be watched in daily use; if a ghost tooltip shows up again, note its text and what was done just before.
+- 2026-11-15: the ghost tooltip came back with the 2026-11-14 build running: "MacKanban: 15 of 20 used" under the menu bar icon with the Board hidden and the pointer far away; MacJot showed one at the same time, so it looks like macOS 27, not MacKanban's own code. The menu bar icon no longer has a hover text at all (the count stays in the menu and in the accessibility label). Card hover texts are unchanged.
