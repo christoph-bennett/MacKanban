@@ -78,8 +78,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let capacity = state.capacity
         let key = "\(isFull)-\(tint?.description ?? "none")-\(isMenuOpen)"
         update(image: image, key: key)
-        item.button?.setAccessibilityLabel(
-            "MacKanban, \(capacity.openCards) of \(capacity.total) used" + (isFull ? ", no room for new Cards" : ""))
+        // TEST 2026-11-15: static label; the changing "x of y used" label may be what macOS 27 shows as a ghost tooltip.
+        item.button?.setAccessibilityLabel("MacKanban")
     }
 
     /// No toolTip on purpose: macOS 27 left status item tooltips on screen with no
