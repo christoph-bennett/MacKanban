@@ -2,9 +2,13 @@
 
 Ideas and requirements not yet built. New items go to **Inbox**. Once triaged they move to **MVP** (and become a ticket in `.scratch/mackanban-mvp/issues/`), **Later**, or **Not planned** (with the reason). Vocabulary: [GLOSSARY.md](./GLOSSARY.md). MVP scope: [spec 0001](./docs/specs/0001-mvp.md).
 
+## Next
+
+The MVP is complete (2026-11-17); development continues as regular feature work. Next, in this order of mention, not yet ranked: the URL scheme (grill first; see Inbox) and the Dashboard (see Later).
+
 ## Inbox
 
-- **URL scheme for MacKanban** (requested 2026-11-14): other apps and scripts create Cards from outside through a `mackanban://` link. Details to follow when it is grilled; it would have to go through Triage and the Capacity block like the New Card sheet.
+- **URL scheme for MacKanban** (requested 2026-11-14): other apps and scripts create Cards from outside through a `mackanban://` link. Chosen 2026-11-17 as one of the next two larger features. Details to follow when it is grilled (not yet); it would have to go through Triage and the Capacity block like the New Card sheet.
 
 
 ## MVP
@@ -20,7 +24,7 @@ Everything in [spec 0001](./docs/specs/0001-mvp.md), including **Sample Cards** 
 
 ## Later
 
-- **Dashboard** of the Board's history: Throughput over time, how long Cards spend in each Column, Cards kept repeatedly in Triage, Creation Blocked frequency, WIP Limit changes. The MVP already records every Card Event and Board Event for it (ADR 0002). Requested 2026-10-23. Grilled 2026-11-09: a read-only window with a Sankey diagram as its main picture, facts only. [Spec 0007](./docs/specs/0007-dashboard.md), parked until 2026-12-01, when four weeks of real use are there to review it against; tickets only after that.
+- **Dashboard** (chosen 2026-11-17 as one of the next two larger features) of the Board's history: Throughput over time, how long Cards spend in each Column, Cards kept repeatedly in Triage, Creation Blocked frequency, WIP Limit changes. The MVP already records every Card Event and Board Event for it (ADR 0002). Requested 2026-10-23. Grilled 2026-11-09: a read-only window with a Sankey diagram as its main picture, facts only. [Spec 0007](./docs/specs/0007-dashboard.md), parked until 2026-12-01, when four weeks of real use are there to review it against; tickets only after that.
 - **iCloud sync** via `NSPersistentCloudKitContainer`. The model is already CloudKit-ready (ADR 0002). Needs a Developer ID signature, an iCloud container and entitlements, plus a rule for merging conflicting Column Visits.
 
 ## Not planned
