@@ -1,0 +1,280 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MacKanban Dashboard Sketch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a native-looking Mac window on a quiet ground; the Sankey is the one big picture. */
+:root {
+  --ground: #e9e9ec; --win: #fcfcfb; --bar: #f1f1f2; --line: #dcdcdf; --grid: #ececee;
+  --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #74736e; --ctl: #e3e3e6; --ctl-on: #ffffff;
+  --node: #4a4a4d; --note-bg: #fbf1dc; --note-ink: #5e4510;
+  --done: #2a78d6; --discarded: #eb6834; --still-doing: #1baf7a; --still-backlog: #eda100; --created: #e87ba4;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #101011; --win: #1a1a19; --bar: #262626; --line: #3a3a3a; --grid: #2b2b2b;
+  --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #9c9b92; --ctl: #333335; --ctl-on: #5a5a5e;
+  --node: #bdbdc0; --note-bg: #3a2f14; --note-ink: #f0dca8;
+  --done: #3987e5; --discarded: #d95926; --still-doing: #199e70; --still-backlog: #c98500; --created: #d55181;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --ground: #101011; --win: #1a1a19; --bar: #262626; --line: #3a3a3a; --grid: #2b2b2b;
+  --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #9c9b92; --ctl: #333335; --ctl-on: #5a5a5e;
+  --node: #bdbdc0; --note-bg: #3a2f14; --note-ink: #f0dca8;
+  --done: #3987e5; --discarded: #d95926; --still-doing: #199e70; --still-backlog: #c98500; --created: #d55181;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font: 13px/1.45 var(--ui); margin: 0;
+  padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 900px; margin: 0 auto; display: grid; gap: 16px; }
+.intro h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; text-wrap: balance; }
+.intro p { margin: 0; color: var(--ink-2); max-width: 68ch; }
+.seg { display: inline-flex; background: var(--ctl); border-radius: 7px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: inherit; color: var(--ink); background: none; border: 0; border-radius: 5px; padding: 3px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ctl-on); box-shadow: 0 1px 2px rgba(0,0,0,.18); font-weight: 500; }
+.seg button:focus-visible { outline: 2px solid var(--done); outline-offset: 1px; }
+.source { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--ink-2); }
+.note { background: var(--note-bg); color: var(--note-ink); padding: 8px 12px; border-radius: 6px; }
+.window { background: var(--win); border: 1px solid var(--line); border-radius: 11px; overflow: hidden; box-shadow: 0 10px 34px rgba(0,0,0,.16); }
+.titlebar { display: flex; align-items: center; gap: 12px; padding: 9px 14px; background: var(--bar); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.lights { display: flex; gap: 8px; } .lights i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+.titlebar strong { font-weight: 600; flex: 1; min-width: 80px; }
+.body { padding: 18px; display: grid; gap: 22px; }
+section { min-width: 0; }
+h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+.scroll { overflow-x: auto; }
+svg { display: block; }
+svg text { font-family: var(--ui); fill: var(--ink); font-size: 12px; }
+svg text.dim { fill: var(--ink-2); font-size: 11px; }
+svg .ribbon { fill-opacity: .42; transition: fill-opacity .1s; }
+svg .ribbon:hover { fill-opacity: .72; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--ink-2); margin-bottom: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--grid); font-weight: 400; }
+th { color: var(--ink-2); font-size: 11px; }
+td.n, th.n { text-align: right; padding-right: 0; }
+.empty { color: var(--ink-3); }
+details summary { cursor: pointer; color: var(--ink-2); }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--win); padding: 4px 8px; border-radius: 5px; font-size: 12px; z-index: 5; max-width: 260px; }
+.hint { color: var(--ink-3); font-size: 11px; margin: 6px 0 0; }
+@media (prefers-reduced-motion: reduce) { svg .ribbon { transition: none; } }
+</style>
+
+<div class="page">
+  <div class="intro">
+    <h1>Skizze des Dashboard-Fensters</h1>
+    <p>Skizze aus dem Grilling zum Dashboard, noch kein App-Code. Die Beschriftung im Fenster ist Englisch wie in der App. Fahre über Bänder und Balken für die genauen Zahlen.</p>
+  </div>
+  <div class="source">
+    <span>Daten:</span>
+    <div class="seg" id="srcSeg">
+      <button id="src-real" data-v="real" aria-pressed="true">Dein Store</button>
+      <button id="src-demo" data-v="demo" aria-pressed="false">Beispiel (erfunden)</button>
+    </div>
+  </div>
+  <div class="note" id="note"></div>
+
+  <div class="window">
+    <div class="titlebar">
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+      <strong>Dashboard</strong>
+      <div class="seg" id="rangeSeg">
+        <button id="r-w4" data-v="w4" aria-pressed="false">4 Weeks</button>
+        <button id="r-w12" data-v="w12" aria-pressed="true">12 Weeks</button>
+        <button id="r-all" data-v="all" aria-pressed="false">All</button>
+      </div>
+    </div>
+    <div class="body">
+      <section>
+        <h2>Where Cards went</h2>
+        <div class="scroll"><svg id="sankey" role="img" width="860" height="330" viewBox="0 0 860 330"></svg></div>
+        <details><summary>As a table</summary><table id="flowTable"></table></details>
+      </section>
+      <section>
+        <h2>Per week</h2>
+        <div class="legend">
+          <span><i style="background:var(--created)"></i>Created</span>
+          <span><i style="background:var(--done)"></i>Moved to Done</span>
+          <span><i style="background:var(--discarded)"></i>Discarded</span>
+        </div>
+        <div class="scroll"><svg id="bars" role="img" height="150"></svg></div>
+        <p class="hint" id="barsHint"></p>
+      </section>
+      <div class="two">
+        <section>
+          <h2>Kept again and again in Triage</h2>
+          <table id="kept"></table>
+        </section>
+        <section>
+          <h2>Also in this time</h2>
+          <table id="extras"></table>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const TARGETS = [
+  ["done", "Done", "--done"], ["discarded", "Discarded", "--discarded"],
+  ["still_doing", "Still in Doing", "--still-doing"], ["still_backlog", "Still in Backlog", "--still-backlog"]];
+const realFlow = {
+  paths: [["created",1,"done",12],["created",1,"discarded",1],["created",1,"still_doing",1],["created",0,"still_backlog",3]],
+  backlog: "1.1 d", doing: "under 1.2 h", oldBacklog: "6 d", oldDoing: "12 h",
+  kept: [["Card title hidden in this sketch", 3, "Discarded"]], blocked: 2,
+  wip: [["23 Oct", "3 → 2"], ["23 Oct", "2 → 1"], ["23 Oct", "1 → 2"]] };
+const zeroWeek = w => [w, 0, 0, 0];
+const realWeeks = ["24.08.","31.08.","07.09.","14.09.","21.09.","28.09.","05.10.","12.10.","19.10.","26.10."].map(zeroWeek)
+  .concat([["02.11.",17,12,1],["09.11.",0,0,0]]);
+const demoWeeks = [["22.06.",4,2,1],["29.06.",3,2,0],["06.07.",4,2,1],["13.07.",3,2,0],
+  ["20.07.",3,2,0],["27.07.",4,2,1],["03.08.",2,3,0],["10.08.",5,2,1],["17.08.",3,3,0],["24.08.",2,2,1],["31.08.",3,3,0],["07.09.",2,2,0],
+  ["14.09.",4,3,1],["21.09.",3,3,0],["28.09.",5,3,1],["05.10.",2,2,0]];
+const DATA = {
+  real: {
+    w4: realFlow, w12: realFlow, all: realFlow,
+    weeks: { w4: realWeeks.slice(-4), w12: realWeeks, all: realWeeks.slice(-4) },
+    note: "Echte Zahlen aus deinem Store, ohne Titel. Alle deine Cards stammen aus den letzten zwei Wochen, deshalb sehen 4 Weeks, 12 Weeks und All gleich aus."
+  },
+  demo: {
+    w4: { paths: [["open_start",1,"done",4],["open_start",1,"still_doing",1],["open_start",0,"still_backlog",1],
+                  ["created",1,"done",7],["created",1,"discarded",1],["created",0,"discarded",1],["created",1,"still_doing",1],["created",0,"still_backlog",4]],
+          backlog: "3.5 d", doing: "1.8 d", oldBacklog: "17 d", oldDoing: "4 d",
+          kept: [["Example Card A", 3, "Backlog"], ["Example Card B", 2, "Done"]], blocked: 1, wip: [] },
+    w12: { paths: [["open_start",1,"done",3],["open_start",0,"discarded",1],
+                   ["created",1,"done",27],["created",1,"discarded",2],["created",0,"discarded",2],["created",1,"still_doing",2],["created",0,"still_backlog",5]],
+           backlog: "4.2 d", doing: "2.1 d", oldBacklog: "17 d", oldDoing: "4 d",
+           kept: [["Example Card A", 3, "Backlog"], ["Example Card B", 2, "Done"], ["Example Card C", 2, "Discarded"]], blocked: 4, wip: [["14 Sep", "2 → 3"]] },
+    all: { paths: [["created",1,"done",38],["created",1,"discarded",3],["created",0,"discarded",4],["created",1,"still_doing",2],["created",0,"still_backlog",5]],
+           backlog: "4.6 d", doing: "2.3 d", oldBacklog: "17 d", oldDoing: "4 d",
+           kept: [["Example Card A", 3, "Backlog"], ["Example Card B", 2, "Done"], ["Example Card C", 2, "Discarded"]], blocked: 6, wip: [["14 Sep", "2 → 3"], ["29 Jun", "3 → 2"]] },
+    weeks: { w4: demoWeeks.slice(-4), w12: demoWeeks.slice(-12), all: demoWeeks },
+    note: "Erfundene Zahlen, nur um zu sehen, wie das Fenster nach einigen Monaten Nutzung aussehen könnte."
+  }
+};
+let source = "real", range = "w12";
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
+const tip = document.getElementById("tip");
+const hover = (e, text) => {
+  e.addEventListener("pointermove", ev => { tip.hidden = false; tip.textContent = text;
+    tip.style.left = Math.min(ev.clientX + 12, innerWidth - 270) + "px"; tip.style.top = ev.clientY + 14 + "px"; });
+  e.addEventListener("pointerleave", () => { tip.hidden = true; });
+};
+const cards = n => n === 1 ? "1 Card" : n + " Cards";
+
+function drawSankey(d) {
+  const svg = document.getElementById("sankey"); svg.replaceChildren();
+  const X = { src: 98, backlog: 288, doing: 478, tgt: 668 }, W = 12, TOP = 30, H = 268, GAP = 16;
+  const total = d.paths.reduce((a, p) => a + p[3], 0);
+  const unit = Math.min((H - GAP * 3) / total, 26);
+  const sum = f => d.paths.filter(f).reduce((a, p) => a + p[3], 0);
+  const srcs = [["open_start", "Already open"], ["created", "Created"]].filter(([k]) => sum(p => p[0] === k));
+  const pos = {}; let y = TOP;
+  for (const [k] of srcs) { pos[k] = { y, out: y, h: sum(p => p[0] === k) * unit }; y += pos[k].h + GAP; }
+  const backlog = { y: TOP, h: total * unit, inn: TOP, out: TOP };
+  const doingN = sum(p => p[1]);
+  const doing = { y: TOP, h: doingN * unit, inn: TOP, out: TOP };
+  y = TOP; const tgt = {};
+  for (const [k] of TARGETS) { const n = sum(p => p[2] === k); if (n) { tgt[k] = { y, inn: y, h: n * unit, n }; y += n * unit + GAP; } }
+  const color = k => "var(" + TARGETS.find(t => t[0] === k)[2] + ")";
+  const ribbon = (x0, y0, x1, y1, h, c, text) => {
+    const m = (x0 + x1) / 2;
+    hover(el("path", { class: "ribbon", fill: c, stroke: "var(--win)", "stroke-width": 1,
+      d: `M${x0} ${y0}C${m} ${y0} ${m} ${y1} ${x1} ${y1}L${x1} ${y1 + h}C${m} ${y1 + h} ${m} ${y0 + h} ${x0} ${y0 + h}Z` }, svg), text);
+  };
+  const order = TARGETS.map(t => t[0]);
+  const sorted = [...d.paths].sort((a, b) => (b[1] - a[1]) || (order.indexOf(a[2]) - order.indexOf(b[2])));
+  const label = k => TARGETS.find(t => t[0] === k)[1];
+  for (const via of [1, 0]) for (const p of sorted.filter(q => q[1] === via)) {
+    const [s, , t, n] = p, h = n * unit;
+    const srcName = srcs.find(x => x[0] === s)[1];
+    ribbon(X.src + W, pos[s].out, X.backlog, backlog.inn, h, color(t), `${srcName} → ${label(t)}: ${cards(n)}`);
+    pos[s].out += h; backlog.inn += h;
+    if (via) {
+      ribbon(X.backlog + W, backlog.out, X.doing, doing.inn, h, color(t), `Through Doing → ${label(t)}: ${cards(n)}`);
+      ribbon(X.doing + W, doing.out, X.tgt, tgt[t].inn, h, color(t), `Doing → ${label(t)}: ${cards(n)}`);
+      doing.inn += h; doing.out += h;
+    } else {
+      ribbon(X.backlog + W, backlog.out, X.tgt, tgt[t].inn, h, color(t), `Backlog → ${label(t)}, never in Doing during this time: ${cards(n)}`);
+    }
+    backlog.out += h; tgt[t].inn += h;
+  }
+  const node = (x, yy, h, c) => el("rect", { x, y: yy, width: W, height: Math.max(h, 2), rx: 3, fill: c }, svg);
+  for (const [k, name] of srcs) {
+    node(X.src, pos[k].y, pos[k].h, "var(--node)");
+    el("text", { x: X.src - 8, y: pos[k].y + pos[k].h / 2 - 2, "text-anchor": "end" }, svg, name);
+    el("text", { x: X.src - 8, y: pos[k].y + pos[k].h / 2 + 12, "text-anchor": "end", class: "dim" }, svg, cards(pos[k].h / unit));
+  }
+  node(X.backlog, backlog.y, backlog.h, "var(--node)");
+  el("text", { x: X.backlog + W / 2, y: 13, "text-anchor": "middle" }, svg, "Backlog");
+  el("text", { x: X.backlog + W / 2, y: 25, "text-anchor": "middle", class: "dim" }, svg, `median ${d.backlog} · oldest ${d.oldBacklog}`);
+  node(X.doing, doing.y, doing.h, "var(--node)");
+  el("text", { x: X.doing + W / 2, y: 13, "text-anchor": "middle" }, svg, "Doing");
+  el("text", { x: X.doing + W / 2, y: 25, "text-anchor": "middle", class: "dim" }, svg, `median ${d.doing} · oldest ${d.oldDoing}`);
+  for (const [k, name] of TARGETS) if (tgt[k]) {
+    node(X.tgt, tgt[k].y, tgt[k].h, color(k));
+    el("text", { x: X.tgt + W + 8, y: tgt[k].y + tgt[k].h / 2 - 1 }, svg, name);
+    el("text", { x: X.tgt + W + 8, y: tgt[k].y + tgt[k].h / 2 + 12, class: "dim" }, svg, cards(tgt[k].n));
+  }
+  svg.setAttribute("aria-label", "Sankey diagram: " + total + " Cards, " + TARGETS.filter(t => tgt[t[0]]).map(t => t[1] + " " + tgt[t[0]].n).join(", "));
+  const rows = [["From", "Through", "To", "Cards"]].concat(d.paths.map(p => [srcs.find(x => x[0] === p[0])[1], p[1] ? "Backlog, Doing" : "Backlog", label(p[2]), p[3]]));
+  document.getElementById("flowTable").innerHTML = rows.map((r, i) => "<tr>" + r.map((c, j) => i ? `<td${j === 3 ? ' class="n"' : ""}>${c}</td>` : `<th${j === 3 ? ' class="n"' : ""}>${c}</th>`).join("") + "</tr>").join("");
+}
+
+function drawBars(weeks) {
+  const svg = document.getElementById("bars"); svg.replaceChildren();
+  const H = 150, B = 124, L = 26, R = 6, T = 8;
+  const slot = Math.max(38, Math.min(60, 800 / weeks.length));
+  const width = L + slot * weeks.length + R;
+  svg.setAttribute("width", width); svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+  const peak = Math.max(1, ...weeks.flatMap(w => w.slice(1)));
+  const top = Math.ceil(peak / 5) * 5, y = v => B - (B - T) * v / top;
+  for (const v of [0, top]) {
+    el("line", { x1: L, x2: width - R, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
+    el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "dim" }, svg, v);
+  }
+  const series = [["Created", "--created"], ["Moved to Done", "--done"], ["Discarded", "--discarded"]];
+  const bw = Math.min(10, (slot - 12) / 3 - 2);
+  weeks.forEach((w, i) => {
+    const x0 = L + i * slot + (slot - (bw * 3 + 4)) / 2, last = i === weeks.length - 1;
+    series.forEach(([name, c], j) => {
+      const v = w[j + 1]; if (!v) return;
+      const yy = y(v), x = x0 + j * (bw + 2), r = Math.min(3, bw / 2);
+      el("path", { fill: `var(${c})`, "fill-opacity": last ? .55 : 1,
+        d: `M${x} ${B}V${yy + r}Q${x} ${yy} ${x + r} ${yy}H${x + bw - r}Q${x + bw} ${yy} ${x + bw} ${yy + r}V${B}Z` }, svg);
+    });
+    const hit = el("rect", { x: L + i * slot, y: T, width: slot, height: B - T + 22, fill: "transparent" }, svg);
+    hover(hit, `Week of ${w[0]}${last ? " (not over yet)" : ""}: ${w[1]} created, ${w[2]} moved to Done, ${w[3]} discarded`);
+    el("text", { x: L + i * slot + slot / 2, y: B + 16, "text-anchor": "middle", class: "dim" }, svg, w[0]);
+  });
+  svg.setAttribute("aria-label", "Bars per week for Cards created, moved to Done and Discarded");
+  document.getElementById("barsHint").textContent = "The last week isn't over yet, so its bars are lighter.";
+}
+
+function render() {
+  const set = DATA[source], d = set[range];
+  document.getElementById("note").textContent = set.note;
+  drawSankey(d);
+  drawBars(set.weeks[range]);
+  document.getElementById("kept").innerHTML = d.kept.length
+    ? '<tr><th>Card</th><th class="n">Kept</th><th>&nbsp;Now</th></tr>' + d.kept.map(k => `<tr><td>${k[0]}</td><td class="n">${k[1]}×</td><td>&nbsp;${k[2]}</td></tr>`).join("")
+    : '<tr><td class="empty">No Card was kept twice.</td></tr>';
+  const wip = d.wip.length ? d.wip.map(w => `${w[0]}: ${w[1]}`).join("<br>") : '<span class="empty">None</span>';
+  document.getElementById("extras").innerHTML =
+    `<tr><td>Creating was blocked</td><td class="n">${d.blocked}×</td></tr><tr><td>WIP Limit changes</td><td class="n">${wip}</td></tr>`;
+}
+function wire(id, fn) { const seg = document.getElementById(id);
+  seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset.v); render(); }); }
+wire("srcSeg", v => { source = v; });
+wire("rangeSeg", v => { range = v; });
+render();
+</script>
+
+</body></html>
