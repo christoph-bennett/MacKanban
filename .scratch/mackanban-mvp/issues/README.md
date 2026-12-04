@@ -29,3 +29,4 @@ One file per ticket, each with its full description and acceptance criteria. Thi
 | 23 | [Installing leaves sample Boards alone](23-install-leaves-sample-boards-alone.md) | none | done |
 | 24 | [A clear message for a relative sample-store path](24-clear-message-for-a-relative-store-path.md) | none | done |
 | 25 | [No ghost tooltips while the Board is hidden](25-no-ghost-tooltips.md) | none | done |
+| 26 | [Return and Tab in Notes work again](26-return-and-tab-in-notes-again.md) | none | done |

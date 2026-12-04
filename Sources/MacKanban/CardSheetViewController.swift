@@ -231,7 +231,12 @@ final class CardSheetViewController: NSViewController, NSTextFieldDelegate {
 
     override func viewDidAppear() {
         super.viewDidAppear()
-        if !isReadOnly { view.window?.makeFirstResponder(titleField) }
+        guard !isReadOnly, let window = view.window else { return }
+        // The window works out its Tab order before the sheet is on screen, and that
+        // loop gave Notes no next view: Tab there went nowhere (ticket 26, found with
+        // real key presses). Worked out again now that every field and button is up.
+        window.recalculateKeyViewLoop()
+        window.makeFirstResponder(titleField)
     }
 
     func controlTextDidChange(_ notification: Notification) {
@@ -285,30 +290,25 @@ private final class NotesTextView: NSTextView {
         window?.selectPreviousKeyView(sender)
     }
 
-    /// Handled here, before the default button sees it: a disabled Save button
-    /// would let plain Return through as a new line.
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    /// A real Return press reaches the focused text view as a key press; the
+    /// sheet's default button never sees it first (ticket 26: the earlier
+    /// `performKeyEquivalent` hook only ran for events sent from inside the app).
+    /// Handled before the key bindings turn it into `insertNewline:`, which can't
+    /// tell plain Return from ⇧Return.
+    override func keyDown(with event: NSEvent) {
         let isReturn = event.keyCode == 36 || event.keyCode == 76  // Return, keypad Enter
-        guard isReturn, window?.firstResponder === self, isEditable else {
-            return super.performKeyEquivalent(with: event)
-        }
         // An input method composing text (Japanese, Pinyin, dead keys) takes Return
-        // to accept the candidate: pass it on as a normal key press.
-        if hasMarkedText() {
-            keyDown(with: event)
-            return true
-        }
+        // to accept the candidate.
+        guard isReturn, isEditable, !hasMarkedText() else { return super.keyDown(with: event) }
         let modifiers = event.modifierFlags.intersection([.shift, .option, .control, .command])
         if modifiers.isEmpty {
             // A held Return would save again while the sheet is still closing.
             if !event.isARepeat { onReturn?() }
-            return true
-        }
-        if modifiers.isSubset(of: [.shift, .option]) {
+        } else if modifiers.isSubset(of: [.shift, .option]) {
             insertNewline(nil)
-            return true
+        } else {
+            super.keyDown(with: event)
         }
-        return super.performKeyEquivalent(with: event)
     }
 }
 
