@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import KanbanCore
 
-/// The hover text that explains a Card's colour (MVP 20): its age, and how fast
+/// The hover text that explains a Card's color (MVP 20): its age, and how fast
 /// its Column turns red compared with the other.
 @MainActor
 struct UrgencyExplanationTests {

@@ -265,7 +265,7 @@ private final class ArchiveViewController: NSViewController, NSTableViewDataSour
         return cell
     }
 
-    /// A cell view with its text field centred in the row, as AppKit's own cells
+    /// A cell view with its text field centered in the row, as AppKit's own cells
     /// are; a bare text field draws its text at the top of the row.
     private static func cell(_ id: NSUserInterfaceItemIdentifier) -> NSTableCellView {
         let cell = NSTableCellView()
@@ -274,7 +274,7 @@ private final class ArchiveViewController: NSViewController, NSTableViewDataSour
         field.lineBreakMode = .byTruncatingTail
         field.translatesAutoresizingMaskIntoConstraints = false
         cell.addSubview(field)
-        cell.textField = field  // also gives it the selected row's text colours
+        cell.textField = field  // also gives it the selected row's text colors
         NSLayoutConstraint.activate([
             field.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
             field.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -2),
@@ -410,7 +410,7 @@ private final class CountsCellView: NSTableCellView {
         label.textColor = .secondaryLabelColor
         label.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
         label.lineBreakMode = .byTruncatingTail
-        textField = label  // the selected row's text colours
+        textField = label  // the selected row's text colors
         let stack = NSStackView(views: [bar, label])
         stack.spacing = 6
         stack.translatesAutoresizingMaskIntoConstraints = false

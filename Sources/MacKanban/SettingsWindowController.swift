@@ -4,7 +4,7 @@ import KeyboardShortcuts
 
 /// Settings, in three tabs switched from the toolbar as in MacJot (spec 0002,
 /// spec 0004). General: the age labels on Cards, Launch at login, the Dock icon and the menu
-/// bar icon's colour. Board: the
+/// bar icon's color. Board: the
 /// WIP Limit, the only rule the user can change (ADR 0001), and the Archive Delay
 /// (spec 0003). Shortcuts: the Show Board and New Card hotkeys.
 /// AppKit rather than SwiftUI: a WIP Limit change has to go through the Board,
@@ -181,7 +181,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
 
     /// Labels right-aligned beside their controls, in MacJot's Settings spacing (HIG
     /// audit, finding 7): an explanation 4 pt below its control, 16 pt between
-    /// settings, so 12 pt more above a labelled row that follows a row without a label.
+    /// settings, so 12 pt more above a labeled row that follows a row without a label.
     /// Above rather than below: the row before may be hidden (Launch at login's
     /// approval row), and its padding would go with it.
     private static func settingsGrid(_ rows: [[NSView]]) -> NSGridView {
@@ -211,7 +211,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
         return pane
     }
 
-    /// Per hotkey, the recorder (KeyboardShortcuts' own, its text centred by MacJot's
+    /// Per hotkey, the recorder (KeyboardShortcuts' own, its text centered by MacJot's
     /// patch) and Restore Default: Show Board (spec 0002), then New Card (MVP ticket
     /// 17). The package refuses combinations in MacKanban's menus and warns about ones
     /// macOS uses; a combination another app holds, or the other hotkey's, is refused

@@ -41,7 +41,7 @@ nonisolated(unsafe) var now = Date().addingTimeInterval(-40 * 86_400)
                    "Buy a gift for Jonas", "Clean the windows", "Book a haircut", "Reply to the school newsletter",
                    "Fix the wobbly chair", "Buy stamps", "Hang the new picture", "Return the drill to Peter",
                    "Print the boarding passes", "Pay the window cleaner", "Buy light bulbs", "Mend the jacket pocket",
-                   "Water the neighbours' plants", "Take the bottles back", "Buy birdseed", "Wash the car",
+                   "Water the neighbors' plants", "Take the bottles back", "Buy birdseed", "Wash the car",
                    "Pick up the prescription", "Clear the gutters", "Recycle the old batteries"]
     var fillers = 0
     func keepRoom(_ slots: Int) throws {

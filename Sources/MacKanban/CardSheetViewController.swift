@@ -126,7 +126,7 @@ final class CardSheetViewController: NSViewController, NSTextFieldDelegate {
 
     /// The title field and the notes box, each with its label.
     private func editableContent() -> Content {
-        // Both fields labelled the same way (HIG audit, finding 8).
+        // Both fields labeled the same way (HIG audit, finding 8).
         let titleLabel = NSTextField(labelWithString: "Title")
         titleLabel.textColor = .secondaryLabelColor
         titleField.setAccessibilityTitleUIElement(titleLabel)  // VoiceOver: "Title"
@@ -359,7 +359,7 @@ private final class RoundedBox: NSView {
 
     override var wantsUpdateLayer: Bool { true }
 
-    // Called with the view's appearance current, so the colour resolves for light or dark.
+    // Called with the view's appearance current, so the color resolves for light or dark.
     override func updateLayer() {
         layer?.borderColor = NSColor.separatorColor.cgColor
         layer?.backgroundColor = NSColor.textBackgroundColor.cgColor

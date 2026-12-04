@@ -716,7 +716,7 @@ private final class ColumnView: NSView {
 
     // MARK: Dropping a Card
 
-    /// Not for a Card that's already here: dropping it back is a cancelled drag.
+    /// Not for a Card that's already here: dropping it back is a canceled drag.
     /// A drop the Board would refuse (a full Doing, Backlog → Done, out of Done) is
     /// refused here, in red, rather than explained afterwards; the Card goes back
     /// where it came from. Keyboard moves still explain in a sheet.
@@ -755,7 +755,7 @@ private final class ColumnView: NSView {
         info.draggingPasteboard.string(forType: .card).flatMap(UUID.init)
     }
 
-    // A layer colour doesn't follow appearance changes on its own.
+    // A layer color doesn't follow appearance changes on its own.
     override func updateLayer() {
         let showsRed = isRefusingDrop || (isOverLimit && !isDropTarget)
         let background: NSColor = if showsRed {
@@ -824,7 +824,7 @@ private final class CardView: NSView, NSDraggingSource {
         let spokenAge = [card.isSample ? "sample" : nil, ageText].compactMap { $0 }.joined(separator: ", ")
         setAccessibilityLabel(spokenAge.isEmpty ? card.title : "\(card.title), \(spokenAge)")
         setAccessibilitySelected(isSelected)
-        toolTip = card.urgencyExplanation(in: column)  // why it's this colour (MVP 20); the pencil has its own
+        toolTip = card.urgencyExplanation(in: column)  // why it's this color (MVP 20); the pencil has its own
 
         let title = NSTextField(wrappingLabelWithString: card.title)
         title.font = .preferredFont(forTextStyle: .body)
@@ -885,7 +885,7 @@ private final class CardView: NSView, NSDraggingSource {
             addSubview(pencil)
             NSLayoutConstraint.activate([
                 // Clear of the Card's border, the same 7 pt from the top and the right
-                // (decided 2026-10-24); 7 pt centres it on the title's first 16 pt line,
+                // (decided 2026-10-24); 7 pt centers it on the title's first 16 pt line,
                 // (10 + 8) − 11.
                 pencil.topAnchor.constraint(equalTo: topAnchor, constant: 7),
                 pencil.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -7),
@@ -929,7 +929,7 @@ private final class CardView: NSView, NSDraggingSource {
     /// How far the hovered Card grows on every side.
     private static let hoverGrowth: CGFloat = 2
 
-    /// Grows the Card a little under the pointer, around its centre, in a short
+    /// Grows the Card a little under the pointer, around its center, in a short
     /// animation; at once with Reduce Motion. A layer transform, so the Columns'
     /// layout doesn't move.
     private func updateGrowth(animated: Bool) {
@@ -1045,7 +1045,7 @@ private final class CardView: NSView, NSDraggingSource {
         return image
     }
 
-    // Called with the view's appearance current, so the system colours resolve
+    // Called with the view's appearance current, so the system colors resolve
     // for light or dark before they're mixed.
     override func updateLayer() {
         layer?.backgroundColor = UrgencyTint.background(for: card.urgency).cgColor
@@ -1058,9 +1058,9 @@ private final class CardView: NSView, NSDraggingSource {
 }
 
 /// The Card's edit button, shown while the pointer is over the Card: the pencil in
-/// the text colour on a see-through neutral chip, a deeper shade of whatever colour
-/// the Card has (grey on white, deeper amber or red on aging Cards). A fixed
-/// colour clashed with one tint or another. The fill deepens under the pointer and while pressed (HIG: a
+/// the text color on a see-through neutral chip, a deeper shade of whatever color
+/// the Card has (gray on white, deeper amber or red on aging Cards). A fixed
+/// color clashed with one tint or another. The fill deepens under the pointer and while pressed (HIG: a
 /// custom button needs a press state).
 private final class PencilButton: NSButton {
     private var isPointerInside = false {
@@ -1129,7 +1129,7 @@ private final class FlippedView: NSView {
     override var isFlipped: Bool { true }
 }
 
-/// The Board's own colours, chosen by Christoph for light mode (2026-10-24), with
+/// The Board's own colors, chosen by Christoph for light mode (2026-10-24), with
 /// dark values keeping the same steps: the Column a recessed step darker than
 /// the window, the Card border a soft line.
 enum BoardColors {
@@ -1150,14 +1150,14 @@ enum BoardColors {
     }
 }
 
-/// A Card's colours for its Urgency, for the Board and the Triage sheet. Resolve
-/// them with the view's appearance current, so system colours mix for light or dark.
+/// A Card's colors for its Urgency, for the Board and the Triage sheet. Resolve
+/// them with the view's appearance current, so system colors mix for light or dark.
 enum UrgencyTint {
     static func background(for urgency: Double) -> NSColor {
         mix(.controlBackgroundColor, tint(for: urgency), urgency * 0.45)
     }
 
-    /// Rises steeply at first and is the full tint colour from Urgency 0.25 on, so a
+    /// Rises steeply at first and is the full tint color from Urgency 0.25 on, so a
     /// Card that has only just started aging shows it at the edge while its
     /// background stays nearly neutral.
     static func border(for urgency: Double) -> NSColor {

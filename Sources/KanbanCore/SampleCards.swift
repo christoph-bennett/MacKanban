@@ -2,7 +2,7 @@ import Foundation
 
 /// The Sample Cards the app can add (ADR 0005): everyday chores whose histories
 /// cover every stage of aging. Their IDs share `idPrefix`, which is all that marks
-/// them, so a Sample Card written by an older version is still recognised.
+/// them, so a Sample Card written by an older version is still recognized.
 enum SampleCards {
     static let idPrefix = "5A3B1E00-CA4D-4000-8000-"
 
@@ -36,7 +36,7 @@ enum SampleCards {
         Chore(number: 10, title: "Change the bed sheets", created: 5, started: 4, finished: 3.5),
         Chore(number: 11, title: "Pay the electricity bill", created: 8, started: 6, finished: 5),
         Chore(number: 12, title: "Return the library books", created: 12, started: 10, finished: 9),
-        Chore(number: 13, title: "Reorganise the garage", notes: "Not this year", created: 18, discarded: 10),
+        Chore(number: 13, title: "Reorganize the garage", notes: "Not this year", created: 18, discarded: 10),
     ]
 
     static func isSample(_ id: UUID) -> Bool {

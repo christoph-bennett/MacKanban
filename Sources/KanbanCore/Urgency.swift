@@ -40,7 +40,7 @@ public enum AgeAmount: Equatable, Sendable {
 }
 
 public extension Card {
-    /// The hover text that explains the Card's colour (MVP 20): its age, measured
+    /// The hover text that explains the Card's color (MVP 20): its age, measured
     /// as its age label measures it, and how fast its Column turns red compared
     /// with the other (ADR 0001). None in Done, where Cards have no Urgency.
     func urgencyExplanation(in column: Column) -> String? {

@@ -21,14 +21,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private var refreshTimer: Timer?
     /// While the menu is open the icon is the plain template, which the menu bar
-    /// highlights correctly; a coloured image would stay coloured (HIG audit, finding 10).
+    /// highlights correctly; a colored image would stay colored (HIG audit, finding 10).
     private var isMenuOpen = false
     /// What the button shows now. The once-a-minute refresh reassigns nothing when
     /// it's unchanged: setting a tooltip again restarts AppKit's tooltip tracking
     /// and can pop it up with no pointer movement (ghost tooltips).
     private var shownImageKey: String?
     /// "Color the menu bar icon by Urgency" in Settings (spec 0004, story 27). Off,
-    /// the icon keeps the menu bar's colour and only fills when Capacity is used up.
+    /// the icon keeps the menu bar's color and only fills when Capacity is used up.
     var colorsByUrgency: Bool {
         didSet { if colorsByUrgency != oldValue { refresh() } }
     }
@@ -79,15 +79,15 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         var image = NSImage(systemSymbolName: isFull ? "rectangle.split.3x1.fill" : "rectangle.split.3x1",
                             accessibilityDescription: "MacKanban")
         if let tint, !isMenuOpen {
-            // The menu bar ignores a tint on template images, so colour the symbol itself.
+            // The menu bar ignores a tint on template images, so color the symbol itself.
             image = image?.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [tint]))
             image?.isTemplate = false
         } else {
-            image?.isTemplate = true  // the menu bar's own colour, light or dark
+            image?.isTemplate = true  // the menu bar's own color, light or dark
         }
         let key = "\(isFull)-\(tint?.description ?? "none")-\(isMenuOpen)"
         update(image: image, key: key)
-        // TEST 2026-11-15: static label; the changing "x of y used" label may be what macOS 27 shows as a ghost tooltip.
+        // A fixed label (MVP 25): a changing "x of y used" label may be what macOS 27 showed as a ghost tooltip.
         item.button?.setAccessibilityLabel("MacKanban")
     }
 

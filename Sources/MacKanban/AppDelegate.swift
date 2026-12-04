@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             board.showsAges = defaults.bool(forKey: SettingsWindowController.showsAgesKey)
             settings.onShowsAgesChange = { [weak board] in board?.showsAges = $0 }
             settings.onShowsInDockChange = { Self.switchDock(to: $0) }
-            // Through init, so the first icon already has the right colour.
+            // Through init, so the first icon already has the right color.
             let statusItem = StatusItemController(board: model,
                                                   colorsByUrgency: defaults.bool(forKey: SettingsWindowController.colorsMenuBarIconKey))
             settings.onColorsMenuBarIconChange = { [weak statusItem] in statusItem?.colorsByUrgency = $0 }

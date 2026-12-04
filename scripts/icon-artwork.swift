@@ -34,7 +34,7 @@ func roundedRect(_ rect: CGRect, radius: CGFloat, fill: CGColor, stroke: CGColor
     }
 }
 
-/// Draws in a Card's frame: rotated by `degrees` around the canvas centre, shifted by `offset`.
+/// Draws in a Card's frame: rotated by `degrees` around the canvas center, shifted by `offset`.
 func inCard(degrees: CGFloat, offset: CGPoint, _ draw: () -> Void) {
     context.saveGState()
     context.translateBy(x: 512 + offset.x, y: 490 + offset.y)
@@ -44,7 +44,7 @@ func inCard(degrees: CGFloat, offset: CGPoint, _ draw: () -> Void) {
     context.restoreGState()
 }
 
-// The Board's window colours, top to bottom.
+// The Board's window colors, top to bottom.
 let background = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
                             colors: [rgb(0xF1F6FC), rgb(0xDDE7F2)] as CFArray, locations: [0, 1])!
 context.drawLinearGradient(background, start: CGPoint(x: 0, y: 1024), end: .zero, options: [])
@@ -59,7 +59,7 @@ let cards: [(degrees: CGFloat, fill: Int, edge: Int, offset: CGPoint)] = [
 ]
 
 // The stack fills the canvas with half the margin it had at its drawn size
-// (Christoph, 2026-10-24): scaled up around the centre of its outline.
+// (Christoph, 2026-10-24): scaled up around the center of its outline.
 var outline = CGRect.null
 for c in cards {
     let transform = CGAffineTransform(translationX: 512 + c.offset.x, y: 490 + c.offset.y)
