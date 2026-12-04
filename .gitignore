@@ -22,7 +22,7 @@ build/
 *.app
 *.dmg
 
-# Session handoff for Claude Code (local only, rewritten by session-handoff)
+# Session handoff notes (local only)
 HANDOFF.md
 
 # Claude Code instructions about this Mac's own setup

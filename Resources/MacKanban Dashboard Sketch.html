@@ -66,14 +66,14 @@ details summary { cursor: pointer; color: var(--ink-2); }
 
 <div class="page">
   <div class="intro">
-    <h1>Skizze des Dashboard-Fensters</h1>
-    <p>Skizze aus dem Grilling zum Dashboard, noch kein App-Code. Die Beschriftung im Fenster ist Englisch wie in der App. Fahre über Bänder und Balken für die genauen Zahlen.</p>
+    <h1>Sketch of the Dashboard window</h1>
+    <p>A sketch from planning the Dashboard, not app code. Hover over ribbons and bars for the exact numbers.</p>
   </div>
   <div class="source">
-    <span>Daten:</span>
+    <span>Data:</span>
     <div class="seg" id="srcSeg">
-      <button id="src-real" data-v="real" aria-pressed="true">Dein Store</button>
-      <button id="src-demo" data-v="demo" aria-pressed="false">Beispiel (erfunden)</button>
+      <button id="src-real" data-v="real" aria-pressed="true">Real store</button>
+      <button id="src-demo" data-v="demo" aria-pressed="false">Example (made up)</button>
     </div>
   </div>
   <div class="note" id="note"></div>
@@ -138,7 +138,7 @@ const DATA = {
   real: {
     w4: realFlow, w12: realFlow, all: realFlow,
     weeks: { w4: realWeeks.slice(-4), w12: realWeeks, all: realWeeks.slice(-4) },
-    note: "Echte Zahlen aus deinem Store, ohne Titel. Alle deine Cards stammen aus den letzten zwei Wochen, deshalb sehen 4 Weeks, 12 Weeks und All gleich aus."
+    note: "Real numbers from a store, without titles. All its Cards are from the last two weeks, so 4 Weeks, 12 Weeks and All look the same."
   },
   demo: {
     w4: { paths: [["open_start",1,"done",4],["open_start",1,"still_doing",1],["open_start",0,"still_backlog",1],
@@ -153,7 +153,7 @@ const DATA = {
            backlog: "4.6 d", doing: "2.3 d", oldBacklog: "17 d", oldDoing: "4 d",
            kept: [["Example Card A", 3, "Backlog"], ["Example Card B", 2, "Done"], ["Example Card C", 2, "Discarded"]], blocked: 6, wip: [["14 Sep", "2 → 3"], ["29 Jun", "3 → 2"]] },
     weeks: { w4: demoWeeks.slice(-4), w12: demoWeeks.slice(-12), all: demoWeeks },
-    note: "Erfundene Zahlen, nur um zu sehen, wie das Fenster nach einigen Monaten Nutzung aussehen könnte."
+    note: "Made-up numbers, to show how the window might look after a few months of use."
   }
 };
 let source = "real", range = "w12";
