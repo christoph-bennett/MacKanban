@@ -27,9 +27,15 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// it's unchanged: setting a tooltip again restarts AppKit's tooltip tracking
     /// and can pop it up with no pointer movement (ghost tooltips).
     private var shownImageKey: String?
+    /// "Color the menu bar icon by Urgency" in Settings (spec 0004, story 27). Off,
+    /// the icon keeps the menu bar's colour and only fills when Capacity is used up.
+    var colorsByUrgency: Bool {
+        didSet { if colorsByUrgency != oldValue { refresh() } }
+    }
 
-    init(board: Board) {
+    init(board: Board, colorsByUrgency: Bool) {
         self.board = board
+        self.colorsByUrgency = colorsByUrgency
         super.init()
         let menu = NSMenu()
         menu.delegate = self
@@ -57,14 +63,18 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     /// Tinted by the highest Urgency of any Open Card: neutral while none is aging,
     /// amber while one is, red once one is fully red (when Triage asks about it).
-    /// Filled once there's no room for a new Card.
+    /// Filled once there's no room for a new Card. Never tinted while the setting is off.
     func show(_ state: BoardState) {
         let urgency = Self.openCards(in: state).map(\.urgency).max() ?? 0
         let isFull = state.capacity.free <= 0
-        let tint: NSColor? = switch urgency {
-        case 1...: .systemRed
-        case 0: nil
-        default: .systemOrange
+        let tint: NSColor? = if !colorsByUrgency {
+            nil
+        } else {
+            switch urgency {
+            case 1...: .systemRed
+            case 0: nil
+            default: .systemOrange
+            }
         }
         var image = NSImage(systemSymbolName: isFull ? "rectangle.split.3x1.fill" : "rectangle.split.3x1",
                             accessibilityDescription: "MacKanban")
@@ -75,7 +85,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         } else {
             image?.isTemplate = true  // the menu bar's own colour, light or dark
         }
-        let capacity = state.capacity
         let key = "\(isFull)-\(tint?.description ?? "none")-\(isMenuOpen)"
         update(image: image, key: key)
         // TEST 2026-11-15: static label; the changing "x of y used" label may be what macOS 27 shows as a ghost tooltip.

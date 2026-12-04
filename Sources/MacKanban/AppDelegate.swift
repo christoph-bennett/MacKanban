@@ -23,7 +23,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             board.showsAges = defaults.bool(forKey: SettingsWindowController.showsAgesKey)
             settings.onShowsAgesChange = { [weak board] in board?.showsAges = $0 }
             settings.onShowsInDockChange = { Self.switchDock(to: $0) }
-            let statusItem = StatusItemController(board: model)
+            // Through init, so the first icon already has the right colour.
+            let statusItem = StatusItemController(board: model,
+                                                  colorsByUrgency: defaults.bool(forKey: SettingsWindowController.colorsMenuBarIconKey))
+            settings.onColorsMenuBarIconChange = { [weak statusItem] in statusItem?.colorsByUrgency = $0 }
             statusItem.onNewCard = { [weak self] in self?.newCard() }
             statusItem.onOpenBoard = { [weak self] in self?.showBoard() }
             statusItem.onOpenArchive = { [weak self] in self?.showArchive() }
@@ -112,7 +115,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         defaults.register(defaults: [SettingsWindowController.wipLimitKey: Board.defaultWIPLimit,
                                      SettingsWindowController.archiveDelayKey: Board.defaultArchiveDelay,
                                      SettingsWindowController.showsAgesKey: true,
-                                     SettingsWindowController.showsInDockKey: true])
+                                     SettingsWindowController.showsInDockKey: true,
+                                     SettingsWindowController.colorsMenuBarIconKey: true])
         return defaults
     }()
 

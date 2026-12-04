@@ -49,11 +49,20 @@ Hiding the Dock icon
 25. As a user, I want a MacKanban opened on a sample store to keep its own Dock choice, so that trying it never changes my real app.
 26. As a user, I want MacKanban's keyboard shortcuts (⌘N, ⌘Z, ⇧⌘Z, ⌘⌫, ⌘→, ⌘←, ⌘⇧A, ⌘0, ⌘,, ⌘W, ⌘Q, Esc) to keep working while the Dock icon is off, so that I don't lose them with the menu bar; if some can't, I want to hear which before anything is changed about it.
 
+Uncolored menu bar icon (added 2026-12-04, ticket 04)
+
+27. As a user, I want a checkbox "Color the menu bar icon by Urgency" in Settings > General, in its own row "Menu bar:" after Dock, on by default, so that I can keep the menu bar calm without changing anything until I choose.
+28. As a user, I want a note under it, "When off, the icon keeps the menu bar's color. It still fills when Capacity is used up.", so that I know what I keep.
+29. As a user, I want the icon to change the moment I switch it, without waiting for the next refresh, so that I see the effect right away.
+30. As a user, I want the filled variant to stay while it's off, so that the icon still tells me when creating is blocked.
+31. As a user, I want my choice kept across relaunches, and a sample store to keep its own, so that it stays the way I set it and trying things never changes my real app.
+
 ## Implementation Decisions
 
 - **No Board change.** KanbanCore, the store and the event log are untouched; no schema change (ADR 0002). The WIP Limit and the Archive Delay still go through the Board when changed; only their place in Settings moves.
 - **Settings tabs:** the existing toolbar switcher gets a third segment; the order is General, Board, Shortcuts, all equally wide. The window title names the current tab, as today. The Board tab is built from the two rows that leave General, with their notes and MacKanban's Settings spacing (4 pt between a control and its note, 16 pt between settings). Settings still switches back to General after it closes.
-- **General:** Cards, Startup (with the approval row shown only while Launch at login needs approval), then Dock: a checkbox "Show MacKanban in the Dock" and its note.
+- **General:** Cards, Startup (with the approval row shown only while Launch at login needs approval), then Dock: a checkbox "Show MacKanban in the Dock" and its note. (Amended 2026-12-04, ticket 04: then Menu bar, a checkbox "Color the menu bar icon by Urgency" and its note.)
+- **Menu bar icon setting (ticket 04):** a Boolean in the app's defaults, on by default, like the Dock setting; a sample store's separate defaults apply. Off removes only the Urgency tint: the icon stays the template image in the menu bar's own color, and the filled variant still shows when Capacity is used up. Switching it redraws the icon at once, without waiting for the minute timer. The Urgency rules themselves are untouched (ADR 0001).
 - **Dock setting:** a Boolean in the app's defaults, on by default, like "Show ages on Cards"; a sample store's separate defaults apply. Switching it changes the app's activation policy at runtime: regular (Dock icon, app switcher, menu bar) when on, accessory when off. At launch the stored choice is applied before any window shows, so an off setting never flashes a Dock icon.
 - **Menu bar extra:** a new item "Open Archive" between "Open Board" and "Settings…", doing what Window > Archive does (open or bring forward the Archive window, activate MacKanban). No key equivalent shown.
 - **Key equivalents without the menu bar:** checked by hand while the Dock icon is off (ticket 03). If some don't reach MacKanban, the finding goes to Christoph first; a fix (for example handling them in the windows themselves) is agreed before it's built.
@@ -62,7 +71,7 @@ Hiding the Dock icon
 ## Testing Decisions
 
 - **No new test seam.** Nothing in this spec changes the Board, so there are no new Board tests; the existing suite must stay green. The app target has no test target; its windows and menus are checked by hand, as throughout this project.
-- **Checked on sample stores** with temporary hooks where needed (removed before committing), as in the earlier specs: screenshots of all three Settings tabs in light and dark; the menu bar extra's menu; the Dock setting switched off and on (Dock icon and app switcher, windows staying put, the Board from the menu bar extra and the Show Board hotkey, the New Card hotkey's hand-back); the key equivalents one by one with the Dock icon off; a relaunch with it off.
+- **Checked on sample stores** with temporary hooks where needed (removed before committing), as in the earlier specs: screenshots of all three Settings tabs in light and dark; the menu bar extra's menu; the Dock setting switched off and on (Dock icon and app switcher, windows staying put, the Board from the menu bar extra and the Show Board hotkey, the New Card hotkey's hand-back); the key equivalents one by one with the Dock icon off; a relaunch with it off. For ticket 04: the menu bar icon's colors measured from screenshots with the setting off, on again, after a relaunch, and on a `--blocked` sample store.
 - Then Christoph checks each ticket by hand on his real MacKanban.
 - Prior art: spec 0002's checks of the Settings tabs and hotkeys, MVP ticket 17's checks of the hand-back (signal hook, Accessibility button presses).
 

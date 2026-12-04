@@ -3,7 +3,8 @@ import KanbanCore
 import KeyboardShortcuts
 
 /// Settings, in three tabs switched from the toolbar as in MacJot (spec 0002,
-/// spec 0004). General: the age labels on Cards, Launch at login and the Dock icon. Board: the
+/// spec 0004). General: the age labels on Cards, Launch at login, the Dock icon and the menu
+/// bar icon's colour. Board: the
 /// WIP Limit, the only rule the user can change (ADR 0001), and the Archive Delay
 /// (spec 0003). Shortcuts: the Show Board and New Card hotkeys.
 /// AppKit rather than SwiftUI: a WIP Limit change has to go through the Board,
@@ -29,6 +30,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
     static let showsAgesKey = "showsAges"
     static let showsInDockKey = "showsInDock"
     static let showsBoardAtLoginKey = "showsBoardAtLogin"
+    static let colorsMenuBarIconKey = "colorsMenuBarIcon"
 
     /// After a setting the Board computes with changed (the WIP Limit, the Archive
     /// Delay), so the Board window, and through it the Archive, show the result at once.
@@ -37,6 +39,8 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
     var onShowsAgesChange: ((Bool) -> Void)?
     /// After "Show MacKanban in the Dock" was switched on or off.
     var onShowsInDockChange: ((Bool) -> Void)?
+    /// After "Color the menu bar icon by Urgency" was switched on or off.
+    var onColorsMenuBarIconChange: ((Bool) -> Void)?
 
     private let board: Board
     private let defaults: UserDefaults
@@ -48,6 +52,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
     private let launchAtLogin = NSButton(checkboxWithTitle: "Open MacKanban at login", target: nil, action: nil)
     private let showsBoardAtLogin = NSButton(checkboxWithTitle: "Open the Board at login", target: nil, action: nil)
     private let showsInDock = NSButton(checkboxWithTitle: "Show MacKanban in the Dock", target: nil, action: nil)
+    private let colorsMenuBarIcon = NSButton(checkboxWithTitle: "Color the menu bar icon by Urgency", target: nil, action: nil)
     private let approvalNote = NSTextField(wrappingLabelWithString: "")
     /// Shown only while Launch at login needs approval.
     private var approvalRow: NSGridRow!
@@ -135,9 +140,13 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
         showsInDock.action = #selector(showsInDockChanged(_:))
         let dockNote = Self.note("When off, MacKanban runs from the menu bar and its hotkeys, and isn’t in the Dock or the app switcher.")
 
+        colorsMenuBarIcon.target = self
+        colorsMenuBarIcon.action = #selector(colorsMenuBarIconChanged(_:))
+        let menuBarNote = Self.note("When off, the icon keeps the menu bar’s color. It still fills when Capacity is used up.")
+
         // A fixed width: with only a preferred one, the grid squeezed the notes
         // narrower than they were measured for and cut them off.
-        [wipNote, archiveNote, agesNote, approvalNote, dockNote, boardAtLoginNote].forEach(Self.fixWidth)
+        [wipNote, archiveNote, agesNote, approvalNote, dockNote, menuBarNote, boardAtLoginNote].forEach(Self.fixWidth)
 
         let general = Self.settingsGrid([
             [NSTextField(labelWithString: "Cards:"), showsAges],
@@ -147,6 +156,8 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
             [NSGridCell.emptyContentView, approval],
             [NSTextField(labelWithString: "Dock:"), showsInDock],
             [NSGridCell.emptyContentView, dockNote],
+            [NSTextField(labelWithString: "Menu bar:"), colorsMenuBarIcon],
+            [NSGridCell.emptyContentView, menuBarNote],
         ])
         approvalRow = general.cell(for: approval)?.row
         // The rules for how Cards flow over the Board (spec 0004).
@@ -367,6 +378,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
         archiveDelay.selectItem(withTag: board.archiveDelay)
         showsAges.state = defaults.bool(forKey: Self.showsAgesKey) ? .on : .off
         showsInDock.state = defaults.bool(forKey: Self.showsInDockKey) ? .on : .off
+        colorsMenuBarIcon.state = defaults.bool(forKey: Self.colorsMenuBarIconKey) ? .on : .off
         let state = LaunchAtLogin.state
         // Shown as on while it needs approval: it's still registered, and
         // switching it off here unregisters it.
@@ -409,6 +421,11 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
     @objc private func showsInDockChanged(_ sender: NSButton) {
         defaults.set(sender.state == .on, forKey: Self.showsInDockKey)
         onShowsInDockChange?(sender.state == .on)
+    }
+
+    @objc private func colorsMenuBarIconChanged(_ sender: NSButton) {
+        defaults.set(sender.state == .on, forKey: Self.colorsMenuBarIconKey)
+        onColorsMenuBarIconChange?(sender.state == .on)
     }
 
     @objc private func showsBoardAtLoginChanged(_ sender: NSButton) {
