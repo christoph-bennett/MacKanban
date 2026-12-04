@@ -4,8 +4,11 @@
 # starting it: for a moment after the old process has exited, `open` can fail with
 # error -600 (procNotFound), and nothing that can be queried shows when that
 # moment is over (found in MacJot, its ticket 27).
+# --no-start: install only, for scripts/sample-run.sh, which starts a sample Board instead.
 set -e
 cd "$(dirname "$0")/.."
+start=1
+[ "${1:-}" = "--no-start" ] && start=0
 [ -d build/MacKanban.app ] || { echo "No build/MacKanban.app: run scripts/bundle.sh first." >&2; exit 1; }
 # Only the installed copy: one started from build/ on a sample Board keeps running.
 INSTALLED="$HOME/Applications/MacKanban.app/Contents/MacOS/MacKanban"
@@ -28,6 +31,10 @@ if [ ! -d ~/Applications ]; then
 fi
 rm -rf ~/Applications/MacKanban.app
 cp -R build/MacKanban.app ~/Applications/
+if [ "$start" = 0 ]; then
+  echo "Installed ~/Applications/MacKanban.app (not started)"
+  exit 0
+fi
 tries=0
 until open ~/Applications/MacKanban.app 2>/dev/null; do
   tries=$((tries + 1))
