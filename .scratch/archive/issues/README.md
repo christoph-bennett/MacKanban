@@ -11,3 +11,4 @@ One file per ticket, each with its full description and acceptance criteria. Thi
 | 05 | [Counts column](05-counts-column.md) | 04 | done |
 | 06 | [Age label on Done Cards](06-age-label-on-done-cards.md) | none | done |
 | 07 | [Info icon beside "Counts"](07-counts-info-icon.md) | none | done |
+| 08 | [Info icon text names Capacity's cap](08-info-icon-names-capacity-cap.md) | none | done |

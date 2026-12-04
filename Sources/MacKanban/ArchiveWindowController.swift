@@ -114,7 +114,7 @@ private final class ArchiveViewController: NSViewController, NSTableViewDataSour
             let column = NSTableColumn(identifier: id)
             if id == ColumnID.counts {
                 column.headerCell = InfoHeaderCell(title: title)
-                column.headerToolTip = InfoHeaderCell.countsExplanation  // over the whole header, ⓘ included
+                column.headerToolTip = Capacity.countsExplanation  // over the whole header, ⓘ included
             } else {
                 column.title = title
             }
@@ -462,15 +462,10 @@ private final class CountsCellView: NSTableCellView {
 
 /// The Counts column's header: its title, then an ⓘ that explains the column in plain
 /// words (asked for 2026-11-07, archive ticket 07). The ⓘ is part of the title, so the
-/// header lays both out together. The column's header tooltip shows the explanation;
-/// for VoiceOver, `CountsHeaderView` adds it as an element of its own.
+/// header lays both out together. The column's header tooltip shows the explanation,
+/// `Capacity.countsExplanation` (archive ticket 08 added the cap); for VoiceOver,
+/// `CountsHeaderView` adds it as an element of its own.
 private final class InfoHeaderCell: NSTableHeaderCell {
-    /// The 14 days are Capacity's Throughput window, the same the bars drain over.
-    static var countsExplanation: String {
-        "Done or Archived Cards each give you room for one more Card, for \(Capacity.throughputWindowDays) days after they moved to Done. "
-            + "The bar shows how much of that time is left. After that, the Card stays here but no longer gives you room."
-    }
-
     /// The column's title is the cell's own text: setting `column.title` would drop the ⓘ.
     convenience init(title: String) {
         self.init(textCell: title)
@@ -507,7 +502,7 @@ private final class CountsHeaderView: NSTableHeaderView {
         super.init(frame: frame)
         info.setAccessibilityRole(.staticText)
         info.setAccessibilityLabel("About Counts")
-        info.setAccessibilityValue(InfoHeaderCell.countsExplanation)
+        info.setAccessibilityValue(Capacity.countsExplanation)
         info.setAccessibilityParent(self)
     }
 
